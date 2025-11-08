@@ -1,4 +1,4 @@
-package conn
+package pusher
 
 import (
 	"sync"
@@ -6,8 +6,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/puoxiu/give-msg/common"
-	"github.com/puoxiu/give-msg/config"
-	"github.com/puoxiu/give-msg/stats"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 
@@ -41,12 +40,12 @@ func InitWSConnection(connId uint64, wsSocket *websocket.Conn) (wsConnection *WS
 func (wsConnection *WSConnection) SendMessage(message *common.WSMessage) (err error) {
 	select {
 	case wsConnection.outChan <- message:
-		stats.SendMessageTotal_INCR()
+		SendMessageTotal_INCR()
 	case <- wsConnection.closeChan:
 		err = common.ERR_CONNECTION_LOSS
 	default:	// 写操作不会阻塞, 因为channel已经预留给websocket一定的缓冲空间
 		err = common.ERR_SEND_MESSAGE_FULL
-		stats.SendMessageFail_INCR()
+		SendMessageFail_INCR()
 	}
 	return
 }

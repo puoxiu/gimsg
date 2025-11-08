@@ -1,4 +1,4 @@
-package conn
+package pusher
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/puoxiu/give-msg/common"
-	"github.com/puoxiu/give-msg/config"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 // 每隔1秒, 检查一次连接是否健康

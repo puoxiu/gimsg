@@ -1,4 +1,4 @@
-package stats
+package pusher
 
 import (
 	"sync/atomic"

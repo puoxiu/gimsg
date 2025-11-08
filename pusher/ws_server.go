@@ -1,4 +1,4 @@
-package server
+package pusher
 
 import (
 	"net"
@@ -8,8 +8,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/puoxiu/give-msg/config"
-	"github.com/puoxiu/give-msg/conn"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 // 	WebSocket服务端
@@ -35,7 +34,7 @@ func handleConnect(resp http.ResponseWriter, req *http.Request) {
 		err error
 		wsSocket *websocket.Conn
 		connId uint64
-		wsConn *conn.WSConnection
+		wsConn *WSConnection
 	)
 
 	// WebSocket握手
@@ -47,7 +46,7 @@ func handleConnect(resp http.ResponseWriter, req *http.Request) {
 	connId = atomic.AddUint64(&G_wsServer.curConnId, 1)
 
 	// 根据连接和连接ID创建连接对象并初始化
-	wsConn = conn.InitWSConnection(connId, wsSocket)
+	wsConn = InitWSConnection(connId, wsSocket)
 
 	// 开始处理websocket消息
 	wsConn.WSHandle()

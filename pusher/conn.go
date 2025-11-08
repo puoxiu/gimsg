@@ -1,9 +1,8 @@
-package conn
+package pusher
 
 import (
 	"github.com/puoxiu/give-msg/common"
-	"github.com/puoxiu/give-msg/config"
-	"github.com/puoxiu/give-msg/stats"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 // 推送任务
@@ -35,7 +34,7 @@ func (connMgr *ConnMgr)dispatchWorkerMain(dispatchWorkerIdx int) {
 		err error
 	)
 	for  pushJob := range connMgr.dispatchChan {
-		stats.DispatchPending_DESC()
+		DispatchPending_DESC()
 
 		// 序列化
 		if pushJob.wsMsg, err = common.EncodeWSMessage(pushJob.bizMsg); err != nil {
@@ -43,7 +42,7 @@ func (connMgr *ConnMgr)dispatchWorkerMain(dispatchWorkerIdx int) {
 		}
 		// 分发给所有Bucket, 若Bucket拥塞则等待
 		for bucketIdx, _ = range connMgr.buckets {
-			stats.PushJobPending_INCR()
+			PushJobPending_INCR()
 			connMgr.jobChan[bucketIdx] <- pushJob
 		}
 	}
@@ -56,7 +55,7 @@ func (connMgr *ConnMgr)jobWorkerMain(jobWorkerIdx int, bucketIdx int) {
 	)
 
 	for pushJob := range connMgr.jobChan[bucketIdx] {// 从Bucket的job queue取出一个任务
-		stats.PushJobPending_DESC()
+		PushJobPending_DESC()
 		if pushJob.pushType == common.PUSH_TYPE_ALL {
 			bucket.PushAll(pushJob.wsMsg)
 		} else if pushJob.pushType == common.PUSH_TYPE_ROOM {
@@ -112,7 +111,7 @@ func (connMgr *ConnMgr) AddConn(wsConnection *WSConnection) {
 	bucket = connMgr.GetBucket(wsConnection)
 	bucket.AddConn(wsConnection)
 
-	stats.OnlineConnections_INCR()
+	OnlineConnections_INCR()
 }
 
 // DelConn 从桶中删除连接
@@ -124,7 +123,7 @@ func (connMgr *ConnMgr) DelConn(wsConnection *WSConnection) {
 	bucket = connMgr.GetBucket(wsConnection)
 	bucket.DelConn(wsConnection)
 
-	stats.OnlineConnections_DESC()
+	OnlineConnections_DESC()
 }
 
 // JoinRoom 把连接加入房间
@@ -162,10 +161,10 @@ func (connMgr *ConnMgr) PushAll(bizMsg *common.BizMessage) (err error) {
 
 	select {
 	case connMgr.dispatchChan <- pushJob:
-		stats.DispatchPending_INCR()
+		DispatchPending_INCR()
 	default:
 		err = common.ERR_DISPATCH_CHANNEL_FULL
-		stats.DispatchFail_INCR()
+		DispatchFail_INCR()
 	}
 	return
 }
@@ -184,10 +183,10 @@ func (connMgr *ConnMgr) PushRoom(roomId string, bizMsg *common.BizMessage) (err 
 
 	select {
 	case 	connMgr.dispatchChan <- pushJob:
-		stats.DispatchPending_INCR()
+		DispatchPending_INCR()
 	default:
 		err = common.ERR_DISPATCH_CHANNEL_FULL
-		stats.DispatchFail_INCR()
+		DispatchFail_INCR()
 	}
 	return
 }

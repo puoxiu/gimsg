@@ -1,13 +1,11 @@
-package merge
+package pusher
 
 import (
 	"encoding/json"
 	"time"
 
 	"github.com/puoxiu/give-msg/common"
-	"github.com/puoxiu/give-msg/config"
-	"github.com/puoxiu/give-msg/conn"
-	"github.com/puoxiu/give-msg/stats"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 type PushBatch struct {
@@ -77,10 +75,10 @@ func (worker *MergeWorker) commitBatch(batch *PushBatch) (err error) {
 	// 打包发送
 	if worker.mergeType == common.PUSH_TYPE_ROOM {
 		delete(worker.room2Batch, batch.room)
-		err = conn.G_connMgr.PushRoom(batch.room, bizMessage)
+		err = G_connMgr.PushRoom(batch.room, bizMessage)
 	} else if worker.mergeType == common.PUSH_TYPE_ALL {
 		worker.allBatch = nil
-		err = conn.G_connMgr.PushAll(bizMessage)
+		err = G_connMgr.PushAll(bizMessage)
 	}
 	return
 }
@@ -98,7 +96,7 @@ func (worker *MergeWorker) mergeWorkerMain() {
 	for {
 		select {
 		case context = <- worker.contextChan:
-			stats.MergerPending_DESC()
+			MergerPending_DESC()
 
 			isCreated = false
 			// 按房间合并
@@ -156,14 +154,14 @@ func (worker *MergeWorker) mergeWorkerMain() {
 
 		// 打点统计
 		if worker.mergeType == common.PUSH_TYPE_ALL {
-			stats.MergerAllTotal_INCR(int64(len(batch.items)))
+			MergerAllTotal_INCR(int64(len(batch.items)))
 			if err != nil {
-				stats.MergerAllFail_INCR(int64(len(batch.items)))
+				MergerAllFail_INCR(int64(len(batch.items)))
 			}
 		} else if worker.mergeType == common.PUSH_TYPE_ROOM {
-			stats.MergerRoomTotal_INCR(int64(len(batch.items)))
+			MergerRoomTotal_INCR(int64(len(batch.items)))
 			if err != nil {
-				stats.MergerRoomFail_INCR(int64(len(batch.items)))
+				MergerRoomFail_INCR(int64(len(batch.items)))
 			}
 		}
 	}
@@ -190,7 +188,7 @@ func (worker *MergeWorker) pushRoom(room string, msg *json.RawMessage) (err erro
 	}
 	select {
 	case worker.contextChan <- context:
-		stats.MergerPending_INCR()
+		MergerPending_INCR()
 	default:
 		err = common.ERR_MERGE_CHANNEL_FULL
 	}
@@ -206,7 +204,7 @@ func (worker *MergeWorker) pushAll(msg *json.RawMessage) (err error) {
 	}
 	select {
 	case worker.contextChan <- context:
-		stats.MergerPending_INCR()
+		MergerPending_INCR()
 	default:
 		err = common.ERR_MERGE_CHANNEL_FULL
 	}

@@ -1,4 +1,4 @@
-package service
+package pusher
 
 import (
 	"crypto/tls"
@@ -9,9 +9,7 @@ import (
 	"time"
 
 	"github.com/puoxiu/give-msg/common"
-	"github.com/puoxiu/give-msg/config"
-	"github.com/puoxiu/give-msg/merge"
-	"github.com/puoxiu/give-msg/stats"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 type Service struct {
@@ -35,7 +33,7 @@ func handlePushAll(resp http.ResponseWriter, req *http.Request) {
 	}
 
 	for msgIdx, _  := range msgArr {
-		merge.G_merger.PushAll(&msgArr[msgIdx])
+		G_merger.PushAll(&msgArr[msgIdx])
 	}
 }
 
@@ -54,7 +52,7 @@ func handlePushRoom(resp http.ResponseWriter, req *http.Request) {
 	}
 
 	for msgIdx, _  := range msgArr {
-		merge.G_merger.PushRoom(room, &msgArr[msgIdx])
+		G_merger.PushRoom(room, &msgArr[msgIdx])
 	}
 }
 
@@ -65,7 +63,7 @@ func handleStats(resp http.ResponseWriter, req *http.Request) {
 		err error
 	)
 
-	if data, err = stats.G_stats.Dump(); err != nil {
+	if data, err = G_stats.Dump(); err != nil {
 		return
 	}
 

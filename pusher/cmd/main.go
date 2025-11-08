@@ -6,12 +6,8 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/puoxiu/give-msg/config"
-	"github.com/puoxiu/give-msg/conn"
-	"github.com/puoxiu/give-msg/merge"
-	"github.com/puoxiu/give-msg/server"
-	service "github.com/puoxiu/give-msg/services"
-	"github.com/puoxiu/give-msg/stats"
+	"github.com/puoxiu/give-msg/pusher"
+	"github.com/puoxiu/give-msg/pusher/config"
 )
 
 func initArgs() string {
@@ -35,27 +31,27 @@ func main() {
 		os.Exit(1)
 	}
 	// 统计
-	if err := stats.InitStats(); err != nil {
+	if err := pusher.InitStats(); err != nil {
 		fmt.Println("init stats failed...")
 		os.Exit(1)
 	}
 	// 初始化连接管理器
-	if err := conn.InitConnMgr(); err != nil {
+	if err := pusher.InitConnMgr(); err != nil {
 		fmt.Println("init conn mgr failed...")
 		os.Exit(1)
 	}
 	// 初始化websocket服务
-	if err := server.InitWSServer(); err != nil {
+	if err := pusher.InitWSServer(); err != nil {
 		fmt.Println("init ws server failed...")
 		os.Exit(1)
 	}
 	// 初始化合并器
-	if err := merge.InitMerger(); err != nil {
+	if err := pusher.InitMerger(); err != nil {
 		fmt.Println("init merger failed...")
 		os.Exit(1)
 	}
 	// 初始化service接口
-	if err := service.InitService(); err != nil {
+	if err := pusher.InitService(); err != nil {
 		fmt.Println("init service failed: ", err)
 		os.Exit(1)
 	}
