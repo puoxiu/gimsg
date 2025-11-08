@@ -41,10 +41,10 @@ gateway:
   serviceWriteTimeout: 2000
 
   # 内部通讯HTTP2 TLS证书：私有证书，默认有效期10年
-  serverPem: ./default.pem
+  serverPem: ./ca/default.pem
 
   # 内部通讯HTTP2 TLS密钥：与证书配对
-  serverKey: ./default.key
+  serverKey: ./ca/default.key
 
   # 连接分桶的数量：桶越多，推送的锁粒度越小，推送并发度越高
   bucketCount: 512
